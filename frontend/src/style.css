@@ -2655,23 +2655,36 @@ a:focus-visible {
 
 .site-frame,
 .page-container {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+img {
   max-width: 100%;
 }
 
+.home-grid,
 .home-main,
 .home-rail,
 .hero-story,
+.lead-story,
+.story-card,
 .story-grid > *,
 .article-content-grid > *,
 .article-body {
   min-width: 0;
+  max-width: 100%;
 }
 
 .hero-story h2,
 .hero-deck,
+.lead-story h2,
 .story-title,
 .article-title {
   overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: normal;
 }
 
 @media (max-width: 560px) {
