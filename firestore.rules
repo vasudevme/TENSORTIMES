@@ -1,0 +1,107 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function ownsUserData(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    match /users/{userId} {
+      allow read: if ownsUserData(userId);
+      allow create, update: if ownsUserData(userId)
+        && request.resource.data.keys().hasOnly([
+          'displayName',
+          'savedArticleIds',
+          'interests',
+          'personalized',
+          'theme',
+          'updatedAt'
+        ])
+        && (!('displayName' in request.resource.data)
+          || (request.resource.data.displayName is string
+            && request.resource.data.displayName.size() <= 100))
+        && (!('savedArticleIds' in request.resource.data)
+          || (request.resource.data.savedArticleIds is list
+            && request.resource.data.savedArticleIds.size() <= 500))
+        && (!('interests' in request.resource.data)
+          || (request.resource.data.interests is list
+            && request.resource.data.interests.size() <= 50))
+        && (!('personalized' in request.resource.data)
+          || request.resource.data.personalized is bool)
+        && (!('theme' in request.resource.data)
+          || (request.resource.data.theme is string
+            && request.resource.data.theme in ['dark', 'system']))
+        && (!('updatedAt' in request.resource.data)
+          || request.resource.data.updatedAt is timestamp);
+
+      match /reading_history/{articleId} {
+        allow read, delete: if ownsUserData(userId);
+        allow create, update: if ownsUserData(userId)
+          && request.resource.data.keys().hasOnly([
+            'title',
+            'category',
+            'source',
+            'url',
+            'published',
+            'lastReadAt'
+          ])
+          && request.resource.data.keys().hasAll([
+            'title',
+            'category',
+            'source',
+            'url',
+            'published',
+            'lastReadAt'
+          ])
+          && request.resource.data.title is string
+          && request.resource.data.title.size() <= 240
+          && request.resource.data.category is string
+          && request.resource.data.category.size() <= 80
+          && request.resource.data.source is string
+          && request.resource.data.source.size() <= 100
+          && request.resource.data.url is string
+          && request.resource.data.url.size() <= 2000
+          && (request.resource.data.published == null
+            || (request.resource.data.published is string
+              && request.resource.data.published.size() <= 64))
+          && request.resource.data.lastReadAt is timestamp;
+      }
+
+      match /conversations/{conversationId} {
+        allow read, delete: if ownsUserData(userId);
+        allow create, update: if ownsUserData(userId)
+          && request.resource.data.keys().hasOnly([
+            'title',
+            'articleId',
+            'messages',
+            'saved',
+            'createdAt',
+            'updatedAt'
+          ])
+          && request.resource.data.keys().hasAll([
+            'title',
+            'articleId',
+            'messages',
+            'saved',
+            'createdAt',
+            'updatedAt'
+          ])
+          && request.resource.data.title is string
+          && request.resource.data.title.size() <= 200
+          && (request.resource.data.articleId == null
+            || (request.resource.data.articleId is string
+              && request.resource.data.articleId.size() <= 80))
+          && request.resource.data.messages is list
+              && request.resource.data.messages.size() <= 100
+          && request.resource.data.saved is bool
+          && request.resource.data.createdAt is timestamp
+          && request.resource.data.updatedAt is timestamp;
+      }
+    }
+    match /ai_usage/{document=**} {
+      allow read, write: if false;
+    }
+    match /reports/{reportId} {
+      allow read, write: if false;
+    }
+  }
+}

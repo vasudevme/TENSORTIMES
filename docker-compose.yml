@@ -1,0 +1,49 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    secrets:
+      - firebase_admin_credentials
+      - groq_api_key
+    environment:
+      GROQ_API_KEY_FILE: /run/secrets/groq_api_key
+      GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-20b}
+      GROQ_MODERATION_MODEL: ${GROQ_MODERATION_MODEL:-openai/gpt-oss-safeguard-20b}
+      GROQ_WEB_SEARCH_MODEL: ${GROQ_WEB_SEARCH_MODEL:-openai/gpt-oss-20b}
+      FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:-}
+      GOOGLE_APPLICATION_CREDENTIALS: /run/secrets/firebase_admin_credentials
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:8080}
+      RSS_FEED_URLS: ${RSS_FEED_URLS:-}
+      REQUIRE_EMAIL_VERIFIED: ${REQUIRE_EMAIL_VERIFIED:-true}
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_FIREBASE_API_KEY: ${VITE_FIREBASE_API_KEY:-}
+        VITE_FIREBASE_AUTH_DOMAIN: ${VITE_FIREBASE_AUTH_DOMAIN:-}
+        VITE_FIREBASE_PROJECT_ID: ${VITE_FIREBASE_PROJECT_ID:-}
+        VITE_FIREBASE_APP_ID: ${VITE_FIREBASE_APP_ID:-}
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+
+secrets:
+  firebase_admin_credentials:
+    file: ${FIREBASE_ADMIN_CREDENTIALS_FILE:-./secrets/firebase-admin.json}
+  groq_api_key:
+    file: ${GROQ_API_KEY_FILE:-./secrets/groq-api-key.txt}

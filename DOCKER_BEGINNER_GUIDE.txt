@@ -1,0 +1,377 @@
+TENSORTIMES - DOCKER DESKTOP BEGINNER GUIDE (WINDOWS)
+=====================================================
+
+What this guide does
+--------------------
+It runs Tensortimes on your own Windows computer using Docker Desktop.
+Docker builds two containers:
+
+  frontend  - the website, available at http://localhost:8080
+  backend   - the Python API, reachable by the website inside Docker
+
+The Firebase and Groq accounts are still cloud services. Docker does not create
+those accounts or databases for you. This guide does not publish the website to
+the public internet.
+
+IMPORTANT SECURITY RULES
+------------------------
+* Never paste a Firebase service-account JSON key into chat, email, or a public
+  repository.
+* Do not put GROQ_API_KEY in a variable whose name starts with VITE_.
+* Do not upload the secrets folder or .env files.
+* Do not expose the backend's port 8000 directly to the internet.
+* For a public website, use HTTPS and a hosting provider's secret manager.
+
+
+PART 1 - START DOCKER DESKTOP
+-----------------------------
+
+1. Press the Windows key and type "Docker Desktop".
+2. Click the Docker Desktop app.
+3. If a terms-of-service screen appears, read it and choose the option to
+   accept if you agree.
+4. If asked how to configure Docker, choose the recommended settings. On
+   Windows, Docker Desktop commonly uses WSL 2. If Windows asks to install or
+   update WSL, follow its prompt and restart Windows if requested.
+5. Wait for Docker Desktop to finish starting. The Docker Engine must show as
+   running before you use the commands below. Starting the app window alone is
+   not always enough; wait for its engine status indicator.
+
+If Docker Desktop shows an error:
+* Click the Troubleshoot button (usually the bug icon) and read the suggested
+  action.
+* If it says the engine is stopped, choose Start or Restart from Docker
+  Desktop.
+* If WSL needs an update, open Windows Terminal as Administrator, run
+  "wsl --update", restart Windows, and reopen Docker Desktop.
+
+
+PART 2 - OPEN THE PROJECT TERMINAL
+----------------------------------
+
+1. Open the TECHPULSE project folder in VS Code:
+   D:\Prgm\TECHPULSE
+2. In VS Code, click Terminal on the top menu, then click New Terminal.
+3. The terminal must be in the project root. To check, run:
+
+   Get-Location
+
+   It should end with \TECHPULSE. If not, run:
+
+   Set-Location D:\Prgm\TECHPULSE
+
+4. Check that Docker's command-line tools can reach Docker Desktop:
+
+   docker --version
+   docker compose version
+   docker info
+
+The first two commands print version numbers. "docker info" should print
+information about the running engine. If it says it cannot connect to the
+Docker daemon, return to Part 1 and wait until Docker Desktop says the engine
+is running.
+
+
+PART 3 - PREPARE FIREBASE AND GROQ
+----------------------------------
+
+A. Firebase web app values
+
+1. Open https://console.firebase.google.com/ in your browser and select your
+   Firebase project.
+2. Click the gear icon next to Project Overview, then click Project settings.
+3. On the General tab, find Your apps. If no Web app is registered, click the
+   Web icon (</>), give the app a name such as "Tensortimes Web", and register
+   it. Hosting is not required for this local Docker setup.
+4. Find the Firebase SDK configuration. Keep these values ready:
+   apiKey, authDomain, projectId, and appId.
+   The web apiKey is a public Firebase identifier, not the Admin private key.
+   Restrict it to your app domains before public deployment.
+
+B. Firebase sign-in and database
+
+1. In Firebase Console, click Build, then Authentication, then Get started if
+   shown.
+2. Open Sign-in method (or Sign-in providers).
+3. Enable Email/Password and save.
+4. Enable Google if you want the Google sign-in button to work, then save.
+5. In Authentication settings, open Password policy. Enforce at least:
+   * 12 characters
+   * one uppercase letter
+   * one lowercase letter
+   * one number
+   * one non-space symbol
+   These must match the registration form. The form checks passwords in the
+   browser, but Firebase must enforce the same rule so it cannot be bypassed
+   by calling Firebase directly.
+6. In Build, open Firestore Database, click Create database, choose the
+   production/locked rules option, select a location, and finish setup.
+   Choose the database location carefully; changing it later is difficult.
+7. Later, Part 5 deploys this project's Firestore security rules.
+
+C. Firebase Admin service-account key (private)
+
+1. In Firebase Console, click the gear icon, then Project settings, then
+   Service accounts.
+2. Click Generate new private key and confirm. A JSON file downloads.
+3. In File Explorer, open D:\Prgm\TECHPULSE.
+4. Create a folder named "secrets" if it does not exist.
+5. Move the downloaded JSON file into that folder and rename it:
+   firebase-admin.json
+   The final path must be:
+   D:\Prgm\TECHPULSE\secrets\firebase-admin.json
+6. Do not open the file and paste its contents into this guide or into chat.
+   The project ignores the secrets folder in Git and mounts this key as a
+   read-only-style Docker Compose file secret rather than an environment value.
+7. If your provider lets you choose roles for the service account, grant only
+   the Firebase Authentication and Firestore permissions this app needs.
+   Do not give it broad project-owner permissions just to make errors disappear.
+
+D. Groq API key
+
+1. Open https://console.groq.com/ and sign in or create your Groq account.
+2. Create an API key in the Groq console.
+3. Copy it once and store it privately. You will put it in the root .env file
+   as a file secret in the next part. Never put it in a VITE_ variable.
+4. Check Groq's current model availability, usage limits, and pricing before
+   using the app publicly.
+
+
+PART 4 - CREATE OR UPDATE THE ROOT .ENV FILE
+--------------------------------------------
+
+The root .env file contains settings Docker reads. It is not part of the final
+frontend bundle. Do not overwrite an existing .env file; it may already contain
+your project settings.
+
+1. In File Explorer or VS Code, check whether this file exists:
+   D:\Prgm\TECHPULSE\.env
+2. If it does NOT exist:
+   * In the VS Code terminal, run:
+     Copy-Item .env.example .env
+   * If it already exists, skip this command. Do not replace it.
+3. Open the root .env file in VS Code or Notepad.
+4. Fill in these values. Keep each key on its own line:
+
+   GROQ_API_KEY_FILE=./secrets/groq-api-key.txt
+   FIREBASE_PROJECT_ID=your_firebase_project_id
+   FIREBASE_ADMIN_CREDENTIALS_FILE=./secrets/firebase-admin.json
+   ALLOWED_ORIGINS=http://localhost:8080
+   VITE_FIREBASE_API_KEY=your_firebase_web_api_key
+   VITE_FIREBASE_AUTH_DOMAIN=your_project_id.firebaseapp.com
+   VITE_FIREBASE_PROJECT_ID=your_firebase_project_id
+   VITE_FIREBASE_APP_ID=your_firebase_web_app_id
+
+5. Leave the RSS_FEED_URLS line as supplied unless you have reviewed and chosen
+   different HTTPS RSS feeds.
+6. In File Explorer, open the secrets folder. Right-click an empty area, choose
+   New, then Text Document. Name the file groq-api-key.txt. If Windows warns
+   about changing the file extension, choose Yes.
+7. Open groq-api-key.txt in Notepad, paste only your Groq key (no label such
+   as GROQ_API_KEY=), save, and close it.
+8. Save the root .env file.
+9. If the root .env contains an old GROQ_API_KEY= or
+   FIREBASE_SERVICE_ACCOUNT_JSON= line, first confirm the corresponding secret
+   file works, then remove the entire old secret-value line. Do not remove
+   secrets/groq-api-key.txt or secrets/firebase-admin.json.
+10. Never send the .env or secret files to anyone. If a key has been shared or
+    committed, revoke it in Firebase/Groq and create a replacement.
+
+The Firebase web values beginning with VITE_ are included in the website build
+and are public identifiers. The Groq key and Firebase Admin key are private and
+must remain backend-only.
+
+
+PART 5 - DEPLOY FIRESTORE RULES
+-------------------------------
+
+This step makes Firebase enforce ownership and size limits on user data.
+
+1. If Firebase CLI is not installed, run:
+
+   npm install -g firebase-tools
+
+2. Sign in:
+
+   firebase login
+
+   A browser opens. Sign in with the Google account that owns your Firebase
+   project and approve the request.
+
+3. In the VS Code terminal, confirm you are still at D:\Prgm\TECHPULSE.
+4. Deploy the rules to your project, replacing YOUR_PROJECT_ID with the
+   projectId from Firebase:
+
+   firebase deploy --only firestore:rules --project YOUR_PROJECT_ID
+
+5. Wait for the CLI to say the rules deployment succeeded. Do not choose
+   permissive rules such as "allow read, write: if true".
+
+
+PART 6 - CHECK AND START THE APP
+-------------------------------
+
+1. In the project-root terminal, validate the Compose configuration:
+
+   docker compose config --quiet
+
+   If it reports that secrets/firebase-admin.json is missing, go back to
+   Part 3C and place the service-account JSON file at that exact path.
+
+2. Build the images and start the app in the background:
+
+   docker compose up --build -d
+
+   The first build may take several minutes. Docker downloads base images,
+   installs the app's Python and JavaScript packages inside the images, and
+   compiles the website. The "-d" means the containers keep running while you
+   use the terminal.
+
+3. Check that both containers are running:
+
+   docker compose ps
+
+   Wait until the backend is healthy and the frontend is running.
+
+4. Open a browser and visit:
+
+   http://localhost:8080
+
+5. Check backend configuration in a second browser tab:
+
+   http://localhost:8080/api/health
+
+   For Firebase and Groq features, the JSON should show:
+   "firebase_admin_configured": true
+   "groq_configured": true
+   The health endpoint reports only whether these settings exist; it does not
+   reveal their values or prove that every external service call succeeds.
+
+6. Test registration only after you have enabled Firebase Email/Password and
+   deployed the Firestore rules. Use a new account and a password that meets all
+   six password requirements shown on the registration page.
+
+
+PART 7 - SEE CONTAINERS AND LOGS IN DOCKER DESKTOP
+-------------------------------------------------
+
+1. Open Docker Desktop.
+2. Click Containers in the left navigation.
+3. Find the Compose project named similar to "techpulse".
+4. You should see frontend and backend containers. A green/running state means
+   the container process is running; the backend health status should become
+   healthy shortly after startup.
+5. Click a container to see its logs and status. If the page will not open,
+   check the frontend and backend logs for the first error.
+
+You can also view logs from VS Code:
+
+   docker compose logs --tail 100 backend
+   docker compose logs --tail 100 frontend
+
+To follow new backend logs continuously, run:
+
+   docker compose logs -f backend
+
+Press Ctrl+C to stop watching logs. This does NOT stop the containers.
+
+Do not post screenshots of logs without checking them for private information.
+This application should not print API keys, but always check before sharing.
+
+
+PART 8 - STOP, RESTART, AND UPDATE
+---------------------------------
+
+Stop and remove the running containers:
+
+   docker compose down
+
+This stops the website and API containers. It keeps downloaded Docker images,
+your project files, .env, and the Firebase service-account file. Do NOT add
+"-v" unless you understand which Docker volumes you are deleting.
+
+Start the already-built app again:
+
+   docker compose up -d
+
+Rebuild after code or configuration changes:
+
+   docker compose up --build -d
+
+To stop everything before quitting Docker Desktop:
+1. Run "docker compose down" in the project-root terminal.
+2. In Docker Desktop, confirm the Tensortimes containers are stopped.
+3. Use Docker Desktop's Quit option from its menu or the Windows system tray.
+
+
+COMMON PROBLEMS
+---------------
+
+"Cannot connect to the Docker daemon"
+  Open Docker Desktop and wait for the engine to finish starting. Then retry.
+
+"firebase-admin.json does not exist"
+  Confirm the file is in D:\Prgm\TECHPULSE\secrets and named exactly
+  firebase-admin.json. Check the FIREBASE_ADMIN_CREDENTIALS_FILE line in .env.
+
+Health says firebase_admin_configured is false
+  Check FIREBASE_PROJECT_ID, the secret file path, and that the downloaded JSON
+  belongs to this project. Check backend logs. Do not paste the key into logs or
+  chat. The service account needs Authentication and Firestore permissions.
+
+Health says groq_configured is false or the AI returns a provider error
+  Check that GROQ_API_KEY_FILE points to the existing secrets/groq-api-key.txt
+  file, that the file contains only the key, and that the key is still active
+  in Groq. Rebuild/recreate the backend after changing the secret:
+
+   docker compose up --build -d
+
+"Port is already allocated" or localhost:8080 will not open
+  Another app is using port 8080. In docker-compose.yml change:
+
+   - "8080:80"
+
+  to:
+
+   - "8081:80"
+
+  Then change ALLOWED_ORIGINS in the root .env to
+  http://localhost:8081, save the files, run "docker compose up --build -d",
+  and open http://localhost:8081.
+
+Firebase rejects the web app or Google sign-in
+  In Firebase Console, add localhost to Authentication's authorized domains.
+  Confirm the VITE_ values match the Web app registered in the same project.
+  Rebuild the frontend after changing these build-time values.
+
+The page opens but no news appears
+  Check backend logs and the RSS_FEED_URLS line. Feeds must use public HTTPS
+  addresses. An unavailable publisher may temporarily fail; the app can show
+  the last cached headlines if it has cached them before.
+
+The service account key or Groq key was accidentally shared
+  Revoke/delete that key in its provider console, create a new key, update the
+  private local file or .env value, then rebuild/restart. Deleting a leaked key
+  from a file is not enough if it was already committed or shared.
+
+
+BEFORE PUBLIC INTERNET DEPLOYMENT
+---------------------------------
+
+Docker Desktop is for local development, not a production hosting service.
+Before publishing this app:
+
+* Deploy to a reputable host with HTTPS, a managed secret store, and a
+  persistent/appropriate Firebase configuration.
+* Configure the domain in Firebase Authentication and the exact production
+  ALLOWED_ORIGINS value.
+* Configure the hosting load balancer to preserve the real client IP; otherwise
+  per-IP limits may treat every visitor as the same proxy address.
+* Review every RSS publisher's license, attribution, image, and feed terms.
+* Publish a privacy notice explaining Firebase/Groq data processing, retention,
+  user rights, and how to contact the operator. Have a qualified legal reviewer
+  adapt it to your country and users; this guide is not legal advice.
+* Keep service-account keys and Groq API keys in the host's secret manager.
+  Do not upload the local secrets folder or .env file.
+* Monitor provider usage and set billing/usage alerts. Per-account limits do
+  not prevent a determined person from creating multiple accounts.
