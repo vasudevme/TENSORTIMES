@@ -103,10 +103,14 @@ html {
   min-width: 320px;
   background: var(--canvas);
   scroll-behavior: smooth;
+  overflow-x: hidden;
+  max-width: 100%;
 }
 
 body {
-  min-width: 320px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: hidden;
   min-height: 100vh;
   margin: 0;
   background: var(--canvas);
@@ -2646,6 +2650,34 @@ a:focus-visible {
   .toast {
     right: 12px;
     bottom: 12px;
+  }
+}
+
+.site-frame,
+.page-container {
+  max-width: 100%;
+}
+
+.home-main,
+.home-rail,
+.hero-story,
+.story-grid > *,
+.article-content-grid > *,
+.article-body {
+  min-width: 0;
+}
+
+.hero-story h2,
+.hero-deck,
+.story-title,
+.article-title {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+  .article-meta-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
   }
 }
 
