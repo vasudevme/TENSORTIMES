@@ -3,7 +3,7 @@
 :root {
   font-family: "Inter", Arial, sans-serif;
   color: #f2f0eb;
-  background: #080808;
+  background: #000000;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -988,7 +988,7 @@ a:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #080808;
+  background: #000000;
   opacity: 1;
   transition: opacity 0.6s ease, visibility 0.6s ease;
 }
@@ -2380,10 +2380,19 @@ a:focus-visible {
 }
 
 @media (max-width: 780px) {
+  .lead-section,
+  .lead-story,
+  .rss-lead-story,
   .hero-story {
     grid-template-columns: 1fr;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
   }
 
+  .lead-story > *,
+  .lead-image,
   .hero-story > *,
   .hero-copy,
   .hero-media {
@@ -2391,6 +2400,7 @@ a:focus-visible {
     max-width: 100%;
   }
 
+  .lead-image img,
   .hero-media img {
     width: 100%;
     height: auto;
@@ -2736,10 +2746,19 @@ img {
 }
 
 @media (max-width: 780px) {
+  .lead-section,
+  .lead-story,
+  .rss-lead-story,
   .hero-story {
     grid-template-columns: 1fr;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
   }
 
+  .lead-story > *,
+  .lead-image,
   .hero-story > *,
   .hero-copy,
   .hero-media {
@@ -2747,6 +2766,7 @@ img {
     max-width: 100%;
   }
 
+  .lead-image img,
   .hero-media img {
     width: 100%;
     height: auto;
