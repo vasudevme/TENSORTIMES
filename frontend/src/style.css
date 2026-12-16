@@ -2382,7 +2382,9 @@ a:focus-visible {
 @media (max-width: 780px) {
   .intro-splash {
     overflow: hidden;
-    background:
+    isolation: isolate;
+    background-color: #020202;
+    background-image:
       radial-gradient(
         ellipse 88% 22% at 50% 63%,
         rgba(201, 162, 92, 0.11) 0%,
@@ -2392,7 +2394,7 @@ a:focus-visible {
       radial-gradient(
         ellipse 96% 48% at 50% 48%,
         rgba(212, 175, 106, 0.14) 0%,
-        rgba(34, 27, 17, 0.65) 42%,
+        rgba(34, 27, 17, 0.72) 42%,
         #060504 72%,
         #020202 100%
       );
@@ -2819,7 +2821,9 @@ img {
 @media (max-width: 780px) {
   .intro-splash {
     overflow: hidden;
-    background:
+    isolation: isolate;
+    background-color: #020202;
+    background-image:
       radial-gradient(
         ellipse 88% 22% at 50% 63%,
         rgba(201, 162, 92, 0.11) 0%,
@@ -2829,7 +2833,7 @@ img {
       radial-gradient(
         ellipse 96% 48% at 50% 48%,
         rgba(212, 175, 106, 0.14) 0%,
-        rgba(34, 27, 17, 0.65) 42%,
+        rgba(34, 27, 17, 0.72) 42%,
         #060504 72%,
         #020202 100%
       );
