@@ -2380,11 +2380,58 @@ a:focus-visible {
 }
 
 @media (max-width: 780px) {
+  .intro-splash {
+    overflow: hidden;
+    background:
+      radial-gradient(
+        ellipse 88% 22% at 50% 63%,
+        rgba(201, 162, 92, 0.11) 0%,
+        rgba(120, 92, 46, 0.04) 45%,
+        transparent 75%
+      ),
+      radial-gradient(
+        ellipse 96% 48% at 50% 48%,
+        rgba(212, 175, 106, 0.14) 0%,
+        rgba(34, 27, 17, 0.65) 42%,
+        #060504 72%,
+        #020202 100%
+      );
+  }
+
+  .intro-splash-video {
+    width: 100%;
+    height: auto;
+    max-height: 75dvh;
+    transform: scale(1.18);
+    transform-origin: center center;
+    object-fit: cover;
+    mix-blend-mode: lighten;
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgba(0, 0, 0, 0.65) 16%,
+      #000 30%,
+      #000 70%,
+      rgba(0, 0, 0, 0.65) 84%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgba(0, 0, 0, 0.65) 16%,
+      #000 30%,
+      #000 70%,
+      rgba(0, 0, 0, 0.65) 84%,
+      transparent 100%
+    );
+  }
+
   .lead-section,
   .lead-story,
-  .rss-lead-story,
+  .lead-story.rss-lead-story,
+  .lead-story.rss-lead-story.has-image,
   .hero-story {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     width: 100%;
     max-width: 100%;
     min-width: 0;
@@ -2393,18 +2440,42 @@ a:focus-visible {
 
   .lead-story > *,
   .lead-image,
+  .lead-copy,
   .hero-story > *,
   .hero-copy,
   .hero-media {
     min-width: 0;
     max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .lead-image {
+    min-height: 0;
+    max-height: none;
+    background: #080808;
   }
 
   .lead-image img,
   .hero-media img {
     width: 100%;
     height: auto;
+    max-height: 260px;
     object-fit: contain;
+  }
+
+  .lead-title {
+    width: 100%;
+    max-width: 100%;
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
+
+  .lead-excerpt {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
 }
 
@@ -2746,11 +2817,58 @@ img {
 }
 
 @media (max-width: 780px) {
+  .intro-splash {
+    overflow: hidden;
+    background:
+      radial-gradient(
+        ellipse 88% 22% at 50% 63%,
+        rgba(201, 162, 92, 0.11) 0%,
+        rgba(120, 92, 46, 0.04) 45%,
+        transparent 75%
+      ),
+      radial-gradient(
+        ellipse 96% 48% at 50% 48%,
+        rgba(212, 175, 106, 0.14) 0%,
+        rgba(34, 27, 17, 0.65) 42%,
+        #060504 72%,
+        #020202 100%
+      );
+  }
+
+  .intro-splash-video {
+    width: 100%;
+    height: auto;
+    max-height: 75dvh;
+    transform: scale(1.18);
+    transform-origin: center center;
+    object-fit: cover;
+    mix-blend-mode: lighten;
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgba(0, 0, 0, 0.65) 16%,
+      #000 30%,
+      #000 70%,
+      rgba(0, 0, 0, 0.65) 84%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgba(0, 0, 0, 0.65) 16%,
+      #000 30%,
+      #000 70%,
+      rgba(0, 0, 0, 0.65) 84%,
+      transparent 100%
+    );
+  }
+
   .lead-section,
   .lead-story,
-  .rss-lead-story,
+  .lead-story.rss-lead-story,
+  .lead-story.rss-lead-story.has-image,
   .hero-story {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     width: 100%;
     max-width: 100%;
     min-width: 0;
@@ -2759,18 +2877,42 @@ img {
 
   .lead-story > *,
   .lead-image,
+  .lead-copy,
   .hero-story > *,
   .hero-copy,
   .hero-media {
     min-width: 0;
     max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .lead-image {
+    min-height: 0;
+    max-height: none;
+    background: #080808;
   }
 
   .lead-image img,
   .hero-media img {
     width: 100%;
     height: auto;
+    max-height: 260px;
     object-fit: contain;
+  }
+
+  .lead-title {
+    width: 100%;
+    max-width: 100%;
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
+
+  .lead-excerpt {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
 }
 
