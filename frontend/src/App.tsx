@@ -929,6 +929,7 @@ function App() {
 
   return (
     <SiteContext.Provider value={state}>
+      <IntroSplash ready={!newsLoading} />
       <Routes>
         <Route path="/" element={<PageLayout><HomePage /></PageLayout>} />
         <Route
@@ -3415,6 +3416,44 @@ function LegalPage({ kind }: { kind: "privacy" | "terms" }) {
         )}
       </div>
     </article>
+  );
+}
+
+function IntroSplash({ ready }: { ready: boolean }) {
+  const [videoDone, setVideoDone] = useState(false);
+  const [exiting, setExiting] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+
+  useEffect(() => {
+    const fallback = window.setTimeout(() => setVideoDone(true), 10000);
+    return () => window.clearTimeout(fallback);
+  }, []);
+
+  useEffect(() => {
+    if (!videoDone || !ready || exiting) return;
+    setExiting(true);
+    const timer = window.setTimeout(() => setDismissed(true), 600);
+    return () => window.clearTimeout(timer);
+  }, [videoDone, ready, exiting]);
+
+  if (dismissed) return null;
+
+  return (
+    <div
+      className={`intro-splash${exiting ? " is-exiting" : ""}`}
+      aria-hidden={exiting}
+    >
+      <video
+        className="intro-splash-video"
+        src="/intro.mp4"
+        autoPlay
+        muted
+        playsInline
+        preload="auto"
+        onEnded={() => setVideoDone(true)}
+        onError={() => setVideoDone(true)}
+      />
+    </div>
   );
 }
 
