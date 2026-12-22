@@ -105,6 +105,13 @@ html {
   scroll-behavior: smooth;
   overflow-x: hidden;
   max-width: 100%;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
 }
 
 body {
@@ -112,6 +119,8 @@ body {
   max-width: 100%;
   overflow-x: hidden;
   min-height: 100vh;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   margin: 0;
   background: var(--canvas);
   color: var(--white);

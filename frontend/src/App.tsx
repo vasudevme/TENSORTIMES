@@ -736,7 +736,9 @@ function App() {
         );
         setInterests(
           Array.isArray(data.interests)
-            ? data.interests.filter((item): item is string => typeof item === "string")
+            ? normalizeInterests(
+                data.interests.filter((item): item is string => typeof item === "string"),
+              )
             : DEFAULT_INTERESTS,
         );
         setPersonalized(
@@ -1188,15 +1190,40 @@ function CategoryFilters({
   );
 }
 
+const CANONICAL_NEWS_CATEGORIES = [
+  "Artificial Intelligence",
+  "Cloud Computing",
+  "Cybersecurity",
+  "Software Development",
+  "Robotics",
+  "Startups",
+  "Science & Space",
+  "Consumer Technology",
+  "Technology",
+];
+
+const INTEREST_CATEGORY_ALIASES: Record<string, string> = {
+  ai: "Artificial Intelligence",
+  "ai models": "Artificial Intelligence",
+  cloud: "Cloud Computing",
+  "cloud computing": "Cloud Computing",
+  "open source": "Software Development",
+  hardware: "Consumer Technology",
+};
+
+function normalizeInterests(interests: string[]): string[] {
+  return [
+    ...new Set(
+      interests.map(
+        (interest) =>
+          INTEREST_CATEGORY_ALIASES[interest.trim().toLowerCase()] || interest.trim(),
+      ),
+    ),
+  ].filter(Boolean);
+}
+
 function categoriesForInterests(interests: string[]): Set<string> {
-  const mappings: Record<string, string> = {
-    AI: "Artificial Intelligence",
-    "AI Models": "Artificial Intelligence",
-    Cloud: "Cloud Computing",
-    "Open Source": "Software Development",
-    Hardware: "Consumer Technology",
-  };
-  return new Set(interests.map((interest) => mappings[interest] || interest));
+  return new Set(normalizeInterests(interests));
 }
 
 function HomePage() {
@@ -1223,6 +1250,11 @@ function HomePage() {
     (article) => category === "All News" || article.category === category,
   );
   const topicOptions = [...new Set(availableStories.map((article) => article.category))].sort();
+  useEffect(() => {
+    if (category !== "All News" && !newsLoading && !topicOptions.includes(category)) {
+      setCategory("All News");
+    }
+  }, [category, newsLoading, topicOptions]);
   const leadStory = rssStories[0];
   const editionDate = new Date().toLocaleDateString(undefined, {
     weekday: "long",
@@ -2739,7 +2771,7 @@ function SettingsPage() {
             <section className="settings-card">
               <Eyebrow>TECHNOLOGY INTERESTS</Eyebrow>
               <div className="interest-list">
-                {["AI", "Cloud computing", "Cybersecurity", "Robotics", "Science & Space"].map((item) => (
+                {CANONICAL_NEWS_CATEGORIES.map((item) => (
                   <button
                     type="button"
                     className={`filter-chip${interests.includes(item) ? " selected" : ""}`}
@@ -3105,7 +3137,10 @@ function AuthPage({ mode }: { mode: AuthMode }) {
         const credential = await createUserWithEmailAndPassword(firebaseAuth, email, password);
         try {
           await updateProfile(credential.user, { displayName: name.trim() });
-          await ensureUserProfile(credential.user, [...interests, ...topics]);
+          await ensureUserProfile(
+            credential.user,
+            normalizeInterests([...interests, ...topics]),
+          );
         } catch (profileError) {
           notify(getProfileSetupErrorMessage(profileError));
           navigate("/");
