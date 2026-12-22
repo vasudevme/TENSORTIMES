@@ -929,7 +929,7 @@ function App() {
 
   return (
     <SiteContext.Provider value={state}>
-      <IntroSplash ready={!newsLoading} />
+      <IntroSplash />
       <Routes>
         <Route path="/" element={<PageLayout><HomePage /></PageLayout>} />
         <Route
@@ -1268,6 +1268,7 @@ function HomePage() {
         </div>
       </section>
 
+      {newsLoading && !leadStory && <LeadStorySkeleton />}
       {leadStory && (
         <section className="lead-section">
         <div className="section-rule-heading">
@@ -1303,7 +1304,7 @@ function HomePage() {
         <CategoryFilters selected={category} onSelect={setCategory} options={topicOptions} />
         <div className="home-columns">
           <div className="story-area">
-            {newsLoading && <p className="metadata">LOADING LATEST RSS HEADLINES…</p>}
+            {newsLoading && <StoryGridSkeleton count={6} />}
             {newsError && <p className="inline-notice">News feeds could not be loaded: {newsError}</p>}
             {newsWarning && <p className="inline-notice">{newsWarning}</p>}
             {!newsLoading && !newsError && rssStories.length === 0 && (
@@ -1638,11 +1639,11 @@ function CategoriesPage() {
       <CategoryFilters selected={category} onSelect={setCategory} options={topicOptions} />
       <div className="home-columns">
         <div className="story-area">
-          {newsLoading && <p className="metadata">LOADING RSS STORIES…</p>}
+          {newsLoading && <StoryGridSkeleton count={6} />}
           {newsError && <p className="inline-notice">News feeds could not be loaded: {newsError}</p>}
           {newsWarning && <p className="inline-notice">{newsWarning}</p>}
           <div className="story-grid">
-            {filtered.map((article) => <RssStoryCard article={article} key={article.id} />)}
+            {!newsLoading && filtered.map((article) => <RssStoryCard article={article} key={article.id} />)}
           </div>
           {!newsLoading && !newsError && filtered.length === 0 && (
             <p className="empty-copy">No current RSS stories match this topic.</p>
@@ -2880,11 +2881,11 @@ function BriefingPage() {
       <Eyebrow>LIVE RSS EDITION &nbsp; / &nbsp; {edition}</Eyebrow>
       <h1 className="display-title">Today’s live headlines</h1>
       <p className="page-description">A rolling briefing based on the latest stories available in the configured RSS feeds.</p>
-      {newsLoading && <div className="metadata">FETCHING RSS FEEDS…</div>}
       {newsError && <div className="inline-notice">News feeds could not be loaded: {newsError}</div>}
       {newsWarning && <div className="inline-notice">{newsWarning}</div>}
       <div className="briefing-layout">
         <div className="briefing-main">
+          {newsLoading && <StoryGridSkeleton count={3} />}
           {stories.map((article) => (
             <RssStoryCard article={article} key={article.id} />
           ))}
@@ -3419,7 +3420,44 @@ function LegalPage({ kind }: { kind: "privacy" | "terms" }) {
   );
 }
 
-function IntroSplash({ ready }: { ready: boolean }) {
+function LeadStorySkeleton() {
+  return (
+    <section className="lead-section" aria-hidden="true">
+      <div className="section-rule-heading">
+        <Eyebrow>01 / LATEST FROM THE FEEDS</Eyebrow>
+      </div>
+      <div className="lead-story rss-lead-story has-image skeleton-lead">
+        <div className="lead-image skeleton-block skeleton-lead-image" />
+        <div className="lead-copy">
+          <div className="skeleton-block skeleton-line skeleton-line-short" />
+          <div className="skeleton-block skeleton-line skeleton-line-title" />
+          <div className="skeleton-block skeleton-line skeleton-line-title-short" />
+          <div className="skeleton-block skeleton-line" />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function StoryGridSkeleton({ count = 6 }: { count?: number }) {
+  return (
+    <div className="story-grid" aria-busy="true" aria-label="Loading stories">
+      {Array.from({ length: count }, (_, index) => (
+        <article className="story-card skeleton-card" key={index} aria-hidden="true">
+          <div className="story-image skeleton-block" />
+          <div className="skeleton-card-body">
+            <div className="skeleton-block skeleton-line skeleton-line-short" />
+            <div className="skeleton-block skeleton-line skeleton-line-title" />
+            <div className="skeleton-block skeleton-line skeleton-line-title-short" />
+            <div className="skeleton-block skeleton-line" />
+          </div>
+        </article>
+      ))}
+    </div>
+  );
+}
+
+function IntroSplash() {
   const [videoDone, setVideoDone] = useState(false);
   const [exiting, setExiting] = useState(false);
   const [dismissed, setDismissed] = useState(false);
@@ -3430,11 +3468,11 @@ function IntroSplash({ ready }: { ready: boolean }) {
   }, []);
 
   useEffect(() => {
-    if (!videoDone || !ready || exiting) return;
+    if (!videoDone || exiting) return;
     setExiting(true);
     const timer = window.setTimeout(() => setDismissed(true), 600);
     return () => window.clearTimeout(timer);
-  }, [videoDone, ready, exiting]);
+  }, [videoDone, exiting]);
 
   if (dismissed) return null;
 
