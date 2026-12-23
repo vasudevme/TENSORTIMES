@@ -2543,6 +2543,12 @@ a:focus-visible {
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
+
+  .site-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
 }
 
 @media (max-width: 560px) {
@@ -2981,6 +2987,12 @@ img {
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
+  }
+
+  .site-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
   }
 }
 
