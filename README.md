@@ -1,5 +1,7 @@
 # Tensortimes
 
+**Live Site:** https://tensortimes.vercel.app
+
 Tensortimes is a responsive React publication and research desk based on the supplied Figma file. It includes a Python API, Firebase authentication, owner-scoped Firestore preferences, bookmarks, reading history and persistent assistant conversations, RSS news collection with Python Feedparser, and source-grounded Groq assistant and comparison endpoints.
 
 ## Run locally
